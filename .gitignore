@@ -1,0 +1,11 @@
+/target/
+/.idea/
+/.env
+/.env.*
+!/.env.example
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
