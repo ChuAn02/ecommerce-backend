@@ -43,6 +43,12 @@ Spring Boot tự đọc file `.env` ở thư mục dự án. Đặt `MYSQL_ROOT_
 mvn spring-boot:run
 ```
 
+## Swagger UI
+
+Sau khi chạy ứng dụng, mở Swagger UI tại `http://localhost:8080/swagger-ui/index.html` khi dùng Docker Compose, hoặc `http://localhost:8081/swagger-ui/index.html` khi chạy Spring Boot trực tiếp. OpenAPI JSON có tại `/v3/api-docs`.
+
+Các endpoint cần đăng nhập hỗ trợ JWT Bearer: chọn **Authorize** trong Swagger UI và nhập access token để gọi API.
+
 Flyway đọc migration từ `src/main/resources/db/migration`. Migration đầu tạo các bảng auth, user, seller, product, cart, order, inventory, payment, promotion và notification với tiền tố theo module. DDL tự sinh của Hibernate được tắt (`ddl-auto: validate`) để schema được quản lý bằng migration.
 
 ## Cấu trúc mã nguồn
