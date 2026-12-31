@@ -67,9 +67,9 @@ Tham số `page` bắt đầu từ 0, mặc định 0. `size` mặc định 20 v
 
 Controller có thể bổ sung bộ lọc và sắp xếp theo từng tài nguyên. Nên dùng thứ tự ổn định có ID làm tiêu chí phụ khi phân trang.
 
-## Hợp đồng endpoint dự kiến
+## Hợp đồng endpoint
 
-Các đường dẫn dưới đây là thiết kế cho các module. Controller và service nghiệp vụ tương ứng sẽ được triển khai theo từng chức năng.
+Các đường dẫn nghiệp vụ dưới đây là thiết kế cho các module; Auth API được triển khai tại các endpoint `/api/v1/auth/*`.
 
 | Phương thức | Đường dẫn | Chức năng |
 | --- | --- | --- |
@@ -85,6 +85,43 @@ Các đường dẫn dưới đây là thiết kế cho các module. Controller 
 | GET | `/api/v1/orders/{id}` | Chi tiết đơn |
 | POST | `/api/v1/payments` | Khởi tạo thanh toán |
 | GET | `/api/v1/payments/{id}` | Trạng thái thanh toán |
+| POST | `/api/v1/auth/register` | Đăng ký tài khoản và gửi email xác thực |
+| POST | `/api/v1/auth/login` | Đăng nhập, trả access/refresh token |
+| POST | `/api/v1/auth/refresh` | Xoay refresh token |
+| POST | `/api/v1/auth/logout` | Thu hồi refresh token |
+| POST | `/api/v1/auth/verify-email` | Xác thực email bằng token |
+| POST | `/api/v1/auth/forgot-password` | Gửi liên kết đặt lại mật khẩu |
+| POST | `/api/v1/auth/reset-password` | Đặt lại mật khẩu bằng token |
+| GET | `/api/v1/auth/roles` | Danh sách role (ADMIN) |
+| POST | `/api/v1/auth/roles` | Tạo role (ADMIN) |
+| GET/PATCH/DELETE | `/api/v1/auth/roles/{roleId}` | Xem, cập nhật, xóa role (ADMIN) |
+| GET | `/api/v1/auth/permissions` | Danh sách permission (ADMIN) |
+| POST | `/api/v1/auth/permissions` | Tạo permission (ADMIN) |
+| GET/PATCH/DELETE | `/api/v1/auth/permissions/{permissionId}` | Xem, cập nhật, xóa permission (ADMIN) |
+| GET | `/api/v1/auth/users/{userId}/roles` | Danh sách role của user (ADMIN) |
+| PUT/DELETE | `/api/v1/auth/users/{userId}/roles/{roleId}` | Gán/gỡ role (ADMIN) |
+| GET | `/api/v1/auth/roles/{roleId}/permissions` | Danh sách permission của role (ADMIN) |
+| PUT/DELETE | `/api/v1/auth/roles/{roleId}/permissions/{permissionId}` | Gán/gỡ permission (ADMIN) |
+| GET/DELETE | `/api/v1/auth/sessions` | Xem/thu hồi mọi phiên của chính user |
+| DELETE | `/api/v1/auth/sessions/{sessionId}` | Thu hồi một phiên của chính user |
+
+### Auth
+
+Request body: `register` nhận `email`, `password`, `fullName` tùy chọn; `login` nhận `email`, `password`; `refresh` và `logout` nhận `refreshToken`; `verify-email` nhận `token`; `forgot-password` nhận `email`; `reset-password` nhận `token`, `newPassword`. Response dùng `ApiResponse`; đăng ký trả HTTP 201. Token đăng nhập và refresh gồm `userId`, `email`, `accessToken`, `refreshToken`, `tokenType` và `expiresIn` (giây).
+
+Access token là JWT HS256, mặc định hết hạn sau 15 phút. Refresh token ngẫu nhiên được lưu dưới dạng SHA-256 hash và bị xoay vòng khi refresh. Mật khẩu dùng BCrypt; token xác thực email hết hạn sau 24 giờ và token đặt lại mật khẩu sau 1 giờ. Đăng nhập yêu cầu tài khoản ACTIVE và email đã xác thực. Đăng xuất thu hồi refresh token hiện tại; access token đang có hiệu lực sẽ hết hạn theo TTL ngắn.
+
+SMTP dùng `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH` và `MAIL_SMTP_STARTTLS`. `APP_PUBLIC_URL` là origin frontend dùng tạo liên kết email. Nếu SMTP chưa cấu hình, đăng ký và yêu cầu quên mật khẩu cho tài khoản tồn tại trả `503 EMAIL_DELIVERY_UNAVAILABLE`. Trước khi triển khai, đặt `AUTH_JWT_SECRET` thành secret ngẫu nhiên ít nhất 32 byte.
+
+Migration V4 tạo sẵn role `CUSTOMER`, `SELLER`, `ADMIN` và gán `CUSTOMER` cho user hiện có; đăng ký mới cũng được gán `CUSTOMER`. Các API quản trị role, permission và quan hệ cần JWT có authority `ROLE_ADMIN`. Để khởi tạo admin đầu tiên, đăng ký và xác thực email tài khoản rồi chạy SQL sau với email của tài khoản đó:
+
+```sql
+INSERT IGNORE INTO auth_user_roles (user_id, role_id)
+SELECT u.id, r.id FROM auth_users u JOIN auth_roles r ON r.code = 'ADMIN'
+WHERE u.email = 'admin@example.com';
+```
+
+Authorities được đọc từ `user_roles` và `role_permissions` khi xử lý mỗi Bearer token, nên thay đổi gán role/permission có hiệu lực ngay mà không cần đăng nhập lại. Permission xuất hiện dưới authority `PERM_<code>` để dùng với `hasAuthority(...)` trong các API nghiệp vụ.
 
 DTO khởi đầu `CheckoutRequest` nhận `shippingAddressId` và `voucherCode` tùy chọn. `CreatePaymentRequest` nhận `orderId` và `paymentMethod`. Danh sách phương thức được hỗ trợ sẽ do service thanh toán xác định.
 

@@ -27,6 +27,25 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       timeout: 2s
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+
+auth:
+  jwt:
+    secret: ${AUTH_JWT_SECRET:local-development-secret-change-before-deployment-0123456789}
+    access-token-ttl: ${AUTH_ACCESS_TOKEN_TTL:PT15M}
+  refresh-token-ttl: ${AUTH_REFRESH_TOKEN_TTL:P30D}
+  email:
+    public-url: ${APP_PUBLIC_URL:http://localhost:3000}
 
 server:
   port: ${SERVER_PORT:8081}
