@@ -1,15 +1,9 @@
 package com.example.ecommerce.cart.repository;
 
 import com.example.ecommerce.cart.model.Cart;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.UUID;
 
-/** Domain persistence port for customer carts. */
-public interface CartRepository {
-
-    Optional<Cart> findById(UUID id);
-
-    Optional<Cart> findActiveByUserId(UUID userId);
-
-    Cart save(Cart cart);
+public interface CartRepository extends JpaRepository<Cart, UUID> {
 }

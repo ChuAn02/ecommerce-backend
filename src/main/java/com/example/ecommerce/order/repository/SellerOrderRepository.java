@@ -1,0 +1,9 @@
+package com.example.ecommerce.order.repository;
+
+import com.example.ecommerce.order.model.SellerOrder;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.UUID;
+
+public interface SellerOrderRepository extends JpaRepository<SellerOrder, UUID> {
+}

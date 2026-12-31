@@ -1,17 +1,9 @@
 package com.example.ecommerce.order.repository;
 
 import com.example.ecommerce.order.model.Order;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.UUID;
 
-/** Domain persistence port for parent orders. */
-public interface OrderRepository {
-
-    Optional<Order> findById(UUID id);
-
-    Optional<Order> findByOrderCode(String orderCode);
-
-    Optional<Order> findByCheckoutIdempotencyKey(String idempotencyKey);
-
-    Order save(Order order);
+public interface OrderRepository extends JpaRepository<Order, UUID> {
 }

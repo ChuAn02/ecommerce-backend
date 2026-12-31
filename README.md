@@ -47,6 +47,20 @@ Flyway đọc migration từ `src/main/resources/db/migration`. Migration đầu
 
 ## Cấu trúc mã nguồn
 
-`com.example.ecommerce` là package gốc. Đã tạo package cho các module `auth`, `user`, `seller`, `product`, `cart`, `inventory`, `order`, `payment`, `promotion` và `notification`. Mỗi module dùng các package `controller`, `service`, `repository`, `model`, `dto`, `mapper`, `exception` và `config`.
+`com.example.ecommerce` là package gốc. Các module được nhóm theo nghiệp vụ:
 
-Mỗi module đã có model và repository interface khởi đầu. Các package controller, service, DTO, mapper và exception đang là khung; thêm class xử lý nghiệp vụ vào đó theo từng giai đoạn. Cấu hình dùng chung như Spring Security nằm trong package gốc `config`.
+| Module | Dữ liệu chính |
+| --- | --- |
+| `user` | Hồ sơ, địa chỉ |
+| `seller` | Nhà bán hàng, cửa hàng, tài khoản ngân hàng |
+| `product` | Danh mục, sản phẩm, biến thể, ảnh, thuộc tính |
+| `cart` | Giỏ hàng, sản phẩm trong giỏ |
+| `inventory` | Tồn kho, giữ hàng, biến động kho |
+| `order` | Đơn tổng, đơn theo nhà bán hàng, chi tiết, lịch sử |
+| `payment` | Thanh toán, giao dịch, sự kiện, hoàn tiền |
+| `promotion` | Voucher, lượt sử dụng |
+| `notification` | Thông báo, mẫu, outbox |
+
+Các module nghiệp vụ trên có `model` và `repository` ánh xạ các bảng trong migration V1. ID tham chiếu giữa các module được lưu dưới dạng UUID. Các package `controller`, `service`, `dto`, `mapper`, `exception` và `config` là vị trí dành cho các lớp sẽ được bổ sung khi triển khai từng chức năng. Package `auth` hiện chỉ có namespace.
+
+Chạy `mvn test` để kiểm tra mapping entity với migration.
