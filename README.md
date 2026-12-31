@@ -64,3 +64,7 @@ Flyway đọc migration từ `src/main/resources/db/migration`. Migration đầu
 Các module nghiệp vụ trên có `model` và `repository` ánh xạ các bảng trong migration V1. ID tham chiếu giữa các module được lưu dưới dạng UUID. Các package `controller`, `service`, `dto`, `mapper`, `exception` và `config` là vị trí dành cho các lớp sẽ được bổ sung khi triển khai từng chức năng. Package `auth` hiện chỉ có namespace.
 
 Chạy `mvn test` để kiểm tra mapping entity với migration.
+
+## Thiết kế API
+
+Xem [Quy ước API v1](docs/api-design.md) để biết định dạng response, phân trang, xử lý lỗi, các endpoint dự kiến và cách tích hợp idempotency.
